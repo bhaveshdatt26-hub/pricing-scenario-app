@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pricing Scenario Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">Pricing Analysis</p>
+        <h1>Scenario Calculator</h1>
+        <p class="hero-text">
+          Compare original material pricing with editable what-if values. Differences and totals update instantly.
+        </p>
+      </header>
+
+      <section class="panel control-panel" aria-label="Controls">
+        <div class="control-row">
+          <label for="scenarioSelect">Dataset Scenario</label>
+          <select id="scenarioSelect" aria-label="Select dataset scenario"></select>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">Workspace</span>
+          <div class="scenario-tabs" role="tablist" aria-label="Scenario workspace">
+            <button class="scenario-tab is-active" id="workspaceA" type="button" data-workspace="A" role="tab">
+              Scenario A
+            </button>
+            <button class="scenario-tab" id="workspaceB" type="button" data-workspace="B" role="tab">Scenario B</button>
+            <button class="scenario-tab" id="workspaceC" type="button" data-workspace="C" role="tab">Scenario C</button>
+          </div>
+        </div>
+
+        <button id="resetButton" class="ghost-btn" type="button">Reset Current Scenario</button>
+        <button id="exportButton" class="ghost-btn" type="button">Export Edited Sheet</button>
+      </section>
+
+      <section class="panel meta-panel" aria-live="polite">
+        <p id="statusMessage" class="meta-line status">Loading...</p>
+      </section>
+
+      <section class="panel table-panel" id="tablePanel" aria-label="Pricing comparison table">
+        <div class="table-wrap">
+          <table id="pricingTable">
+            <colgroup>
+              <col class="col-material" />
+              <col class="col-small" />
+              <col class="col-small" />
+              <col class="col-small" />
+              <col class="col-small" />
+              <col class="col-small" />
+              <col class="col-small" />
+              <col class="col-small" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2">Raw Material</th>
+                <th colspan="3">Original Values (Read-only)</th>
+                <th colspan="3">Editable Values</th>
+                <th rowspan="2">Difference</th>
+              </tr>
+              <tr>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Amount</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel metrics-panel" id="metricsPanel" aria-label="Piece metrics">
+        <div class="metrics-grid">
+          <article class="metric-card" id="weightMetricCard">
+            <p class="metric-title">Weight / Piece (KG)</p>
+            <p class="metric-line">Original: <strong id="weightOriginal">-</strong></p>
+            <label for="weightInput" class="metric-label">Editable Weight</label>
+            <input id="weightInput" type="number" step="0.001" min="0.001" />
+          </article>
+          <article class="metric-card">
+            <p class="metric-title">Batch Quantity</p>
+            <p class="metric-line">Original: <strong id="batchQtyOriginal">-</strong></p>
+            <p class="metric-line">Modified: <strong id="batchQtyModified">-</strong></p>
+            <p class="metric-line">Difference: <strong id="batchQtyDifference">-</strong></p>
+          </article>
+          <article class="metric-card metric-card-emphasis">
+            <p class="metric-title">No of Pieces</p>
+            <p class="metric-line">Original: <strong id="piecesOriginal">-</strong></p>
+            <p class="metric-line">Modified: <strong id="piecesModified">-</strong></p>
+            <p class="metric-line">Difference: <strong id="piecesDifference">-</strong></p>
+          </article>
+          <article class="metric-card metric-card-emphasis">
+            <p class="metric-title">RM Cost / Piece</p>
+            <p class="metric-line">Original: <strong id="rmOriginal">-</strong></p>
+            <p class="metric-line">Modified: <strong id="rmModified">-</strong></p>
+            <p class="metric-line">Difference: <strong id="rmDifference">-</strong></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel mix-breakdown-panel is-hidden" id="mixBreakdownPanel" aria-label="Uni paver mix breakdown">
+        <h2>Uni Paver Mix Breakdown</h2>
+        <div class="mix-breakdown-grid">
+          <article class="mix-break-card">
+            <p class="mix-break-title">C MIX Table</p>
+            <div class="table-wrap mix-table-wrap">
+              <table class="mix-pricing-table" aria-label="C mix pricing table">
+                <colgroup>
+                  <col class="col-material" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th rowspan="2">Raw Material</th>
+                    <th colspan="3">Original Values</th>
+                    <th colspan="3">Editable Values</th>
+                    <th rowspan="2">Difference</th>
+                  </tr>
+                  <tr>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="cMixTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="mix-quick-metrics">
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Cost Summary C MIX</p>
+                <p class="mix-stat-line">Total Original Cost: <strong id="cMixTotalOriginal">-</strong></p>
+                <p class="mix-stat-line">Total Modified Cost: <strong id="cMixTotalModified">-</strong></p>
+                <p class="mix-stat-line">Total Difference: <strong id="cMixTotalDifference">-</strong></p>
+              </article>
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Total Batch Quantity</p>
+                <h4 id="cMixBatchQty">-</h4>
+              </article>
+              <article class="mix-stat-card mix-stat-input-card">
+                <p class="mix-stat-card-title">Weight / Piece Editable C MIX</p>
+                <input id="cMixWeightInput" type="number" step="0.001" min="0.001" data-mix="C" />
+              </article>
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Number Of Pieces</p>
+                <p class="mix-stat-line">Original: <strong id="cMixPiecesOriginal">-</strong></p>
+                <p class="mix-stat-line">Modified: <strong id="cMixPiecesModified">-</strong></p>
+              </article>
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Cost Per Piece C MIX</p>
+                <p class="mix-stat-line">Original: <strong id="cMixCppOriginal">-</strong></p>
+                <p class="mix-stat-line">Modified: <strong id="cMixCppModified">-</strong></p>
+              </article>
+            </div>
+          </article>
+
+          <article class="mix-break-card">
+            <p class="mix-break-title">F MIX Table</p>
+            <div class="table-wrap mix-table-wrap">
+              <table class="mix-pricing-table" aria-label="F mix pricing table">
+                <colgroup>
+                  <col class="col-material" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                  <col class="col-small" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th rowspan="2">Raw Material</th>
+                    <th colspan="3">Original Values</th>
+                    <th colspan="3">Editable Values</th>
+                    <th rowspan="2">Difference</th>
+                  </tr>
+                  <tr>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="fMixTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="mix-quick-metrics">
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Cost Summary F MIX</p>
+                <p class="mix-stat-line">Total Original Cost: <strong id="fMixTotalOriginal">-</strong></p>
+                <p class="mix-stat-line">Total Modified Cost: <strong id="fMixTotalModified">-</strong></p>
+                <p class="mix-stat-line">Total Difference: <strong id="fMixTotalDifference">-</strong></p>
+              </article>
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Total Batch Quantity</p>
+                <h4 id="fMixBatchQty">-</h4>
+              </article>
+              <article class="mix-stat-card mix-stat-input-card">
+                <p class="mix-stat-card-title">Weight / Piece Editable F MIX</p>
+                <input id="fMixWeightInput" type="number" step="0.001" min="0.001" data-mix="F" />
+              </article>
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Number Of Pieces</p>
+                <p class="mix-stat-line">Original: <strong id="fMixPiecesOriginal">-</strong></p>
+                <p class="mix-stat-line">Modified: <strong id="fMixPiecesModified">-</strong></p>
+              </article>
+              <article class="mix-stat-card">
+                <p class="mix-stat-card-title">Cost Per Piece F MIX</p>
+                <p class="mix-stat-line">Original: <strong id="fMixCppOriginal">-</strong></p>
+                <p class="mix-stat-line">Modified: <strong id="fMixCppModified">-</strong></p>
+              </article>
+            </div>
+          </article>
+
+          <article class="mix-break-card mix-break-total-card">
+            <p class="mix-break-title">C + F Mix Cost / Piece</p>
+            <p class="mix-break-line">Original: <strong id="cfMixCostPerPieceOriginal">-</strong></p>
+            <p class="mix-break-line">Modified: <strong id="cfMixCostPerPieceModified">-</strong></p>
+            <p class="mix-break-line">Difference: <strong id="cfMixCostPerPieceDifference">-</strong></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel compare-panel" aria-label="Workspace overview">
+        <h2>Workspace Overview</h2>
+        <div class="workspace-grid">
+          <article class="workspace-card" id="workspaceACard">
+            <p class="workspace-tag">Scenario A</p>
+            <p id="workspaceAName">Not selected</p>
+            <strong id="workspaceADiff">-</strong>
+          </article>
+          <article class="workspace-card" id="workspaceBCard">
+            <p class="workspace-tag">Scenario B</p>
+            <p id="workspaceBName">Not selected</p>
+            <strong id="workspaceBDiff">-</strong>
+          </article>
+          <article class="workspace-card" id="workspaceCCard">
+            <p class="workspace-tag">Scenario C</p>
+            <p id="workspaceCName">Not selected</p>
+            <strong id="workspaceCDiff">-</strong>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+    <script src="./recipes-data.js" defer></script>
+    <script src="./script.js" defer></script>
+  </body>
+</html>
